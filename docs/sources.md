@@ -4,11 +4,11 @@ Checked December 27, 2026. The `credits` field in [the catalog](../lib/offers.ts
 
 ## Startup cloud credits
 
-- [AWS Activate](https://aws.amazon.com/startups/credits) — The tier table lists $200,000 for Portfolio with a provider Org ID. Founders starts at $1,000 and can reach $5,000. The separate invitation-only AI offer has no stated ceiling. [Promotional credit terms](https://aws.amazon.com/awscredits/) explain exclusions and overages.
+- [AWS Activate](https://aws.amazon.com/startups/credits/) — The tier table lists $200,000 for Portfolio with a provider Org ID. Founders starts at $1,000 and can reach $5,000. The separate invitation-only AI offer has no stated ceiling. [Promotional credit terms](https://aws.amazon.com/awscredits/) explain exclusions and overages.
 - [Google for Startups Cloud](https://cloud.google.com/startup) — Footnote 1 breaks down the two-year maximum: AI startups can get $250,000 in year one, others $100,000. Year two covers 20% of eligible usage up to $100,000 more. The FAQ covers billing IDs and exclusions.
 - [Microsoft for Startups](https://www.microsoft.com/en-us/startups) — The [standard milestones](https://learn.microsoft.com/en-us/startups/standard-benefits/unlock-more-benefits) explain the $150,000 ceiling and sustained usage requirements. The [application criteria](https://learn.microsoft.com/en-us/startups/microsoft-for-startups/application) distinguish Investor Network benefits.
-- [Cloudflare for Startups](https://www.cloudflare.com/forstartups/) — The one-year tiers are $10,000, $100,000 and $350,000. See “Do I qualify?” and the terms for funding, payment method, product exclusions and sublimits.
-- [MongoDB for Startups](https://www.mongodb.com/startups) — Expand “How many MongoDB Atlas credits will I receive through MongoDB for Startups?” for the $15,000 ceiling. The activation and validity FAQs specify 30 days to redeem and six or 12 months to use the award.
+- [Cloudflare for Startups](https://www.cloudflare.com/startups/) — The one-year tiers are $10,000, $100,000 and $350,000. See “Do I qualify?” and the terms for funding, payment method, product exclusions and sublimits.
+- [MongoDB for Startups](https://www.mongodb.com/solutions/startups) — Expand “How many MongoDB Atlas credits will I receive through MongoDB for Startups?” for the $15,000 ceiling. The activation and validity FAQs specify 30 days to redeem and six or 12 months to use the award.
 
 ## Free AI tools
 
