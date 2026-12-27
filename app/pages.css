@@ -43,6 +43,14 @@ textarea.field { resize: vertical }
 .lineup a:hover { text-decoration: underline }
 .story > img { width: 100%; height: auto; max-height: 540px; object-fit: cover; margin: var(--space) 0; border-radius: 16px }
 .story .split p:first-child { margin-top: 0 }
+.owner-login { max-width: 440px }
+.wizard nav { display: grid; margin-top: 24px }
+.wizard nav button { text-align: left; display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid var(--line) }
+.wizard [aria-current] { background: var(--wash); font-weight: bold }
+.wizard details { margin-top: 22px }
+.wizard summary { cursor: pointer }
+.wizard .facts dt { font-family: monospace; font-size: 14px }
+.wizard .facts .actions button { margin: 0 }
 @media (min-width: 820px) {
   .split { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(40px, 7vw, 100px) }
   .compare-row { grid-template-columns: repeat(var(--cols), minmax(0,1fr)); gap: 36px }
