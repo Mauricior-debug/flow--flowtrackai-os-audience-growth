@@ -22,7 +22,8 @@ const event = {
 
 test("only an explicit complete set of test credentials enables Stripe", () => {
   assert.ok(testBilling(env));
-  for (const key of ["", "sk_live_fixture", "rk_live_fixture", "sk_test_", "prefix_sk_test_fixture"]) {
+  assert.ok(testBilling({ ...env, STRIPE_TEST_SECRET_KEY: "rkcs_test_fixture" }));
+  for (const key of ["", "sk_live_fixture", "rk_live_fixture", "rkcs_live_fixture", "sk_test_", "prefix_sk_test_fixture"]) {
     assert.equal(testBilling({ ...env, STRIPE_TEST_SECRET_KEY: key }), null);
   }
   assert.equal(testBilling({ ...env, STRIPE_TEST_PRICE_ID: "" }), null);

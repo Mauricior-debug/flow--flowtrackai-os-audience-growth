@@ -39,7 +39,8 @@ const instructions: Record<string,string> = {
   extra: "Optional credentials for additional integrations. Stored on the server only. No external service receives these values.",
 };
 
-export function Wizard({ services }: { services: ReturnType<typeof settings> }) {
+export function Wizard({ initial,editable }: { initial: ReturnType<typeof settings>;editable:boolean }) {
+  const [services,update]=useState(initial);
   const [step, setStep] = useState(0);
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
@@ -64,7 +65,7 @@ export function Wizard({ services }: { services: ReturnType<typeof settings> }) 
   }
   return <div className="split wizard">
     <div>
-      <p>Set or rotate values in your server environment, then restart the app and reload settings. Never paste API secrets into this page.</p>
+      <p>{editable?"Save X, Stripe test and API keys here. Values are encrypted on this server. Keep owner, database and live credentials in the server environment.":"Configure the encrypted vault or set credentials in the server environment."}</p>
       <nav aria-label="Setup steps">
         {services.map((s, i) => <button key={s.id} disabled={pending} onClick={() => move(i)} aria-current={i === step ? "step" : undefined}>
           {i + 1}. {s.name} {s.configured && <Check aria-label="Configured" size={18}/>}
@@ -87,6 +88,26 @@ export function Wizard({ services }: { services: ReturnType<typeof settings> }) 
         <dl>{service.fields.map(field => <div key={field.name}>
           <dt>{field.name}</dt><dd>{field.masked}</dd>
         </div>)}</dl>
+        {editable&&["x","extra","stripe"].includes(service.id)&&<form className="form" key={service.id+"-credentials"} autoComplete="off" method="post" action="/api/admin/settings" onSubmit={async e=>{
+          e.preventDefault();
+          const form=e.currentTarget;
+          const values=Object.fromEntries(new FormData(form));
+          const remove=service.fields.filter(f=>values["clear_"+f.name]).map(f=>f.name);
+          for(const name of remove)delete values["clear_"+name];
+          if(remove.length&&!confirm("Remove the selected saved values? Server environment defaults will apply."))return;
+          setPending(true);setMessage("");
+          try{
+            const result=await request<{services:typeof initial}>("admin/settings",{values,remove});
+            update(result.services);form.reset();setMessage("Saved. Credentials are masked and available immediately.");
+          }catch{setMessage("Unable to save. Check the values, test mode prefixes and owner session.")}
+          finally{setPending(false)}
+        }}>
+          {service.fields.map(f=><div key={f.name}>
+            <label>{f.name.replaceAll("_"," ").toLowerCase()}<input name={f.name} type="password" autoComplete="new-password" className="field" maxLength={1024} placeholder={f.configured?"Leave blank to keep":"Enter value"}/></label>
+            {f.configured&&<label><input type="checkbox" name={"clear_"+f.name}/> Remove saved override</label>}
+          </div>)}
+          <button type="submit" className="primary" disabled={pending}>Save credentials</button>
+        </form>}
         {service.testable && <button className="outline" onClick={test} disabled={pending}>{pending ? "Testing…" : "Test connection"}</button>}
         <details key={service.id}>
           <summary>Rotate credentials</summary><p>{service.rotation}</p>

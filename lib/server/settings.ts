@@ -1,12 +1,14 @@
 import "server-only";
+import {providerEnv} from "./vault";
 import { startFlow } from "./auth";
 import { checkPrice, testBilling } from "./billing";
 import { appOrigin, ownerPassword, sessionSecret, xConfig } from "./config";
 import { database, mongoConfigured } from "./db";
 
 function fields(...names: string[]) {
+  const env=providerEnv();
   return names.map(name => {
-    const configured = !!process.env[name]?.trim();
+    const configured = !!(env[name]||process.env[name])?.trim();
     return { name, configured, masked: configured ? "••••••••" : "Not set" };
   });
 }
@@ -35,7 +37,7 @@ export function settings() {
       rotation: "Create a replacement database user, update the URI and restart. Test saves before revoking the old user. Database name defaults to launchperks.",
     },
     {
-      id: "stripe", name: "Stripe test mode", configured: !!testBilling(process.env), testable: true,
+      id: "stripe", name: "Stripe test mode", configured: !!testBilling(providerEnv()), testable: true,
       fields: fields("STRIPE_TEST_SECRET_KEY", "STRIPE_TEST_PRICE_ID", "STRIPE_TEST_WEBHOOK_SECRET"),
       rotation: "Roll the test key or webhook signing secret in Stripe, update server secrets and restart. Verify a signed test delivery before retiring old credentials.",
     },
@@ -62,7 +64,7 @@ export async function testConnection(id: "app" | "mongodb" | "x" | "stripe") {
         await database().command({ ping: 1 });
         return { ok: true, message: "MongoDB responded to ping." };
       case "stripe": {
-        const billing = testBilling(process.env);
+        const billing = testBilling(providerEnv());
         if (billing && await checkPrice(billing)) {
           return { ok: true, message: "Stripe confirmed the active one-time test price. Verify webhooks separately." };
         }

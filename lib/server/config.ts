@@ -1,4 +1,5 @@
 import "server-only";
+import {providerEnv} from "./vault";
 
 export function appOrigin() {
   try {
@@ -25,8 +26,9 @@ export function ownerPassword() {
 
 export function xConfig() {
   const origin = appOrigin();
-  const clientId = process.env.X_CLIENT_ID?.trim();
-  const clientSecret = process.env.X_CLIENT_SECRET?.trim();
+  const env=providerEnv();
+  const clientId = env.X_CLIENT_ID?.trim();
+  const clientSecret = env.X_CLIENT_SECRET?.trim();
   return origin && sessionSecret() && clientId && clientSecret
     ? { clientId, clientSecret, redirectUri: `${origin}/api/auth/x/callback` }
     : null;

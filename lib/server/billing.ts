@@ -2,7 +2,7 @@ import Stripe from "stripe";
 import { z } from "zod";
 
 const testConfig = z.object({
-  STRIPE_TEST_SECRET_KEY: z.string().regex(/^sk_test_[A-Za-z0-9]+$/),
+  STRIPE_TEST_SECRET_KEY: z.string().regex(/^(?:sk|rkcs)_test_[A-Za-z0-9]+$/),
   STRIPE_TEST_PRICE_ID: z.string().regex(/^price_[A-Za-z0-9]+$/),
   STRIPE_TEST_WEBHOOK_SECRET: z.string().regex(/^whsec_[A-Za-z0-9]+$/),
 });

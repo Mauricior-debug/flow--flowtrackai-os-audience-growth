@@ -27,6 +27,41 @@ const env = {
   EXTRA_API_KEY: nonce(), EXTRA_API_SECRET: nonce(),
 };
 const jar = new Map<string, string>();
+test("owner-only vault rejects live keys, masks stored values and supports removal",async()=>{
+  const {mkdtempSync,readFileSync,unlinkSync,rmdirSync}=await import("node:fs");
+  const {tmpdir}=await import("node:os");
+  const {join}=await import("node:path");
+  const path=mkdtempSync(join(tmpdir(),"launchperks-fixture-"));
+  const file=join(path,"providers.enc");
+  const key=(await import("node:crypto")).randomBytes(32).toString("hex");
+  const previous=[process.env.LAUNCHPERKS_VAULT_KEY,process.env.LAUNCHPERKS_VAULT_DIR];
+  process.env.LAUNCHPERKS_VAULT_KEY=key;
+  process.env.LAUNCHPERKS_VAULT_DIR=path;
+  const api=await import("../app/api/admin/settings/route");
+  const login=await import("../app/api/admin/login/route");
+  const {providerEnv}=await import("../lib/server/vault");
+  const update={values:{EXTRA_API_KEY:marker},remove:[]};
+  try{
+    assert.equal((await api.POST(request(update))).status,401);
+    await login.POST(request({password}));
+    assert.equal((await api.POST(request(update,"https://other.example"))).status,403);
+    for(const values of [{STRIPE_TEST_SECRET_KEY:"sk_live_fixture"},{OWNER_PASSWORD:"replacement"}]){
+      assert.equal((await api.POST(request({values,remove:[]}))).status,400);
+    }
+    const res=await api.POST(request(update));
+    assert.equal(res.status,200);
+    assert.ok(!(await res.text()).includes(marker));
+    assert.equal(providerEnv().EXTRA_API_KEY,marker);
+    assert.ok(!readFileSync(file).includes(marker));
+    await api.POST(request({values:{},remove:["EXTRA_API_KEY"]}));
+    assert.equal(providerEnv().EXTRA_API_KEY,env.EXTRA_API_KEY);
+  } finally {
+    if(previous[0])process.env.LAUNCHPERKS_VAULT_KEY=previous[0];else delete process.env.LAUNCHPERKS_VAULT_KEY;
+    if(previous[1])process.env.LAUNCHPERKS_VAULT_DIR=previous[1];else delete process.env.LAUNCHPERKS_VAULT_DIR;
+    try{unlinkSync(file)}catch{}
+    rmdirSync(path);
+  }
+});
 
 // The node test runner isolates each test file in its own process.
 mock.method(headers, "cookies", async () => ({

@@ -1,5 +1,6 @@
 import { isOwner } from "@/lib/server/owner";
 import { settings } from "@/lib/server/settings";
+import {vaultReady} from "@/lib/server/vault";
 import { OwnerLogin, Wizard } from "@/components/admin";
 
 export const metadata = { title: "Owner settings", robots: { index: false, follow: false } };
@@ -12,6 +13,6 @@ export default async function Admin() {
       <div className="eyebrow">LaunchPerks · Owner only</div>
       <h1>{authenticated ? "Setup & settings" : "Owner sign-in"}</h1>
     </section>
-    {authenticated ? <Wizard services={settings()}/> : <OwnerLogin/>}
+    {authenticated ? <Wizard initial={settings()} editable={vaultReady()}/> : <OwnerLogin/>}
   </div>;
 }

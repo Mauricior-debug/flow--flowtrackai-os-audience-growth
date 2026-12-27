@@ -14,6 +14,35 @@ export function Premium({ checkout }: { checkout?: string }) {
   const [lists, setLists] = useState<Collection[]>([]);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [delayed, setDelayed] = useState(false);
+  useEffect(() => {
+    if (checkout !== "success" || !session?.user || session.premium) return;
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    const deadline = setTimeout(() => {
+      controller.abort();
+      clearTimeout(timer);
+      setDelayed(true);
+    }, 90000);
+    async function check() {
+      try {
+        const response = await fetch("/api/session", { cache: "no-store", signal: controller.signal });
+        const current = response.ok && await response.json();
+        if (!controller.signal.aborted && current?.premium === true) {
+          clearTimeout(deadline);
+          location.replace("/premium");
+          return;
+        }
+      } catch { /* Retry transient errors until the deadline. */ }
+      if (!controller.signal.aborted) timer = setTimeout(check, 2000);
+    }
+    timer = setTimeout(check, 1000);
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+      clearTimeout(deadline);
+    };
+  }, [checkout, session]);
   useEffect(() => {
     if (session?.premium) {
       request<{lists: Collection[]}>("premium").then(data => setLists(data.lists))
@@ -48,12 +77,14 @@ export function Premium({ checkout }: { checkout?: string }) {
       <p>The directory is free to browse. Premium access uses Stripe test checkout. No real payments are accepted.</p>
       {checkout === "cancel" && <p role="status">Checkout was canceled.</p>}
       {error && <p role="alert">{error}</p>}
-      {checkout === "success" ? <>
-        <p role="status">Access hasn’t been confirmed yet. Refresh to check for payment confirmation.</p>
-        <button className="outline" onClick={() => location.reload()}>Check access</button>
-      </> : !session ? <p role="status">{busy ? "Checking access…" : "Access check unavailable. Refresh to retry."}</p> :
+      {!session ? <p role="status">{busy ? "Checking access…" : "Access check unavailable. Refresh to retry."}</p> :
+        checkout === "success" && !session.user ? <button className="primary" onClick={login}>Sign in with X to check access</button> :
+        checkout === "success" ? delayed ? <>
+          <p role="status">Payment confirmation is taking longer than expected. Please check again before paying twice.</p>
+          <button className="outline" onClick={() => location.reload()}>Check access</button>
+        </> : <p role="status">Confirming payment… Your lists will open automatically.</p> :
         !session.configured.stripe || !session.configured.saved || !session.configured.x ?
-          <Link className="primary" href="/#perks">Browse free perks</Link> :
+          <><p role="status">Test checkout is unavailable until setup is complete.</p><Link className="primary" href="/#perks">Browse free perks</Link></> :
         !session.user ? <button className="primary" onClick={login}>Sign in with X</button> :
           <button className="primary" disabled={pending} onClick={start}>{pending ? "Opening Stripe…" : "Open test checkout"}</button>}
     </section>

@@ -1,6 +1,6 @@
 # LaunchPerks by Flowtrackai OS
 
-A founder directory built with Next.js App Router. **Local owner review only.** No deployment or live billing is configured. The required Next.js and `eslint-config-next` versions are pinned to 15.5.7. npm flags security issues with this Next.js release; upgrade to a supported patched version and retest before public use.
+A founder directory built with Next.js App Router. **Local owner review only.** No deployment or live billing is configured.
 
 ## Run locally
 
@@ -20,7 +20,7 @@ Open [LaunchPerks](http://localhost:3000). No environment file, social login or 
 
 ## Owner setup
 
-Copy `.env.example` to `.env.local`, set the exact `APP_URL`, a private random `SESSION_SECRET` and a separate `OWNER_PASSWORD`, and restart. Use the [owner wizard](http://localhost:3000/admin) to review masked configuration, run read-only checks, and follow rotation instructions. Make credential changes in the server environment, **not** in the browser. No owner access is available by default.
+Copy `.env.example` to `.env.local`, set the exact `APP_URL`, a private random `SESSION_SECRET` and a separate `OWNER_PASSWORD`, and restart. Use /admin to review masked configuration and run connection checks. To enable credential entry, set LAUNCHPERKS_VAULT_KEY to a separate random 64-character hexadecimal value and LAUNCHPERKS_VAULT_DIR to an absolute private persistent directory outside the web root. Back up the key separately. This encrypted file store is intended for one persistent server. For ephemeral or multi-instance deployments use environment secrets instead. X, Stripe test and extra API fields can be replaced or removed in the owner wizard. Server defaults apply when a saved override is removed. Keep database and bootstrap secrets in the environment.
 
 See [integration setup and rotation](docs/integrations.md) for X OAuth, MongoDB, optional credentials, test Checkout and webhook delivery. Premium lists require an authenticated account and a signed, verified Stripe test purchase. No amount is hardcoded. Live keys are presence-only inventory; leave them blank. Use only a test Stripe account and test payment methods.
 
@@ -40,3 +40,7 @@ Run `npm run build` outside a running dev server's checkout; both write to `.nex
 - [Catalog and review notes](docs/sources.md) link to the provider terms. Edit `lib/offers.ts` to update the catalog and keep IDs stable for existing links.
 - `public/images` contains the supplied opening, work and office photographs. No company logo or live brand reference was provided; the name is typeset.
 - `public/providers` contains [SVG Logos](https://github.com/gilbarbara/logos) via Iconify (CC0 collection). Marks identify the listed products; they belong to their respective owners and do not imply endorsement. The UI uses Lucide icons and locally served Manrope, Newsreader and DM Sans fonts.
+
+## Local Stripe Checkout
+
+For a local-only installation, install Stripe CLI, configure the private vault, and save the sandbox secret key in /admin. Run `npm run stripe:local` while testing. Set STRIPE_CLI_PATH to the executable if it is outside PATH. The command uses the configured one-time test price or creates a £5 sandbox price if missing, saves the CLI signing secret encrypted, and forwards completed checkouts to this app only. Restart it when resuming tests. Keep staging webhook credentials separate.
