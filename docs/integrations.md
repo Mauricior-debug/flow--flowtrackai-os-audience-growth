@@ -30,6 +30,14 @@ request bodies or provider errors in logs.
   `"stripe"` runs the selected check. A configured status is not proof of
   connectivity. This API never writes environment variables or tests live keys.
 
+## Optional extra API inventory
+
+Leave `EXTRA_API_KEY` and `EXTRA_API_SECRET` empty unless tracking a credential
+pair. The owner-only `extra` entry shows fixed masks and is configured only
+when both fields are set. LaunchPerks never sends them to a provider or runs a
+connection test. To rotate, issue a replacement pair with the provider, update
+both server secrets, restart and revoke the previous pair.
+
 ## Optional X account
 
 Configure a confidential Web App in X developer settings, with OAuth 2.0 read
@@ -45,6 +53,11 @@ users.read` for `/2/users/me`. No follow, post, offline access or other write
 scope is requested. Tokens are discarded after profile lookup. The seven-day
 signed HTTP-only account cookie contains the X ID, display name and username;
 signed cookies are not encrypted. Logout clears cookies in this browser.
+
+Before testing OAuth, exclude `/api/auth/x/callback` (including its query) from
+development request logs using Next's `logging.incomingRequests.ignore`, or
+disable incoming request logging. Configure proxy and hosting logs separately
+to omit query strings. A redirect cannot remove an already logged URL.
 
 ## MongoDB
 

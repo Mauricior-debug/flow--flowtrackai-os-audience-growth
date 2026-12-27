@@ -17,6 +17,7 @@ function appConfigured() {
 
 export function settings() {
   const staged = fields("STRIPE_LIVE_SECRET_KEY", "STRIPE_LIVE_PRICE_ID", "STRIPE_LIVE_WEBHOOK_SECRET");
+  const extra = fields("EXTRA_API_KEY", "EXTRA_API_SECRET");
   return [
     {
       id: "app", name: "App & owner", configured: appConfigured(), testable: true,
@@ -42,6 +43,11 @@ export function settings() {
       id: "live", name: "Stripe live · disabled", configured: staged.every(f => f.configured),
       fields: staged, testable: false,
       rotation: "Staging only. Leave blank unless needed for inventory. Rotate in Stripe and your secret manager. Live billing cannot be enabled here.",
+    },
+    {
+      id: "extra", name: "Extra API credentials", configured: extra.every(f => f.configured),
+      fields: extra, testable: false,
+      rotation: "Optional inventory only. Issue a replacement pair with the provider, update server secrets, restart and revoke the old pair. No external calls are made.",
     },
   ];
 }

@@ -24,6 +24,7 @@ const env = {
   X_CLIENT_ID: marker, X_CLIENT_SECRET: marker, CONTACT_EMAIL: "business@example.org",
   STRIPE_TEST_SECRET_KEY: "", STRIPE_TEST_PRICE_ID: "", STRIPE_TEST_WEBHOOK_SECRET: "",
   STRIPE_LIVE_SECRET_KEY: marker, STRIPE_LIVE_PRICE_ID: marker, STRIPE_LIVE_WEBHOOK_SECRET: marker,
+  EXTRA_API_KEY: nonce(), EXTRA_API_SECRET: nonce(),
 };
 const jar = new Map<string, string>();
 
@@ -83,6 +84,29 @@ test("owner boundary, origin enforcement, fixed masks and staged-only live crede
   process.env.OWNER_PASSWORD = password;
   assert.equal((await logout.POST(request({}))).status, 200);
   assert.equal((await settings.GET()).status, 401);
+});
+
+test("extra credentials are optional, presence-only and cannot be tested", async t => {
+  const { settings } = await import("../lib/server/settings");
+  const route = await import("../app/api/admin/settings/route");
+  const login = await import("../app/api/admin/login/route");
+  const send = t.mock.method(globalThis, "fetch", () => { throw new Error("Unexpected request"); });
+  const extra = () => settings().find(service => service.id === "extra")!;
+  assert.equal(extra().testable, false);
+  assert.equal(extra().configured, true);
+  assert.deepEqual(extra().fields, [
+    { name: "EXTRA_API_KEY", configured: true, masked: "••••••••" },
+    { name: "EXTRA_API_SECRET", configured: true, masked: "••••••••" },
+  ]);
+  await login.POST(request({ password }));
+  const text = await (await route.GET()).text();
+  assert.ok(!text.includes(env.EXTRA_API_KEY) && !text.includes(env.EXTRA_API_SECRET));
+  assert.equal((await route.POST(request({ id: "extra" }))).status, 400);
+  process.env.EXTRA_API_SECRET = " ";
+  assert.equal(extra().configured, false);
+  delete process.env.EXTRA_API_KEY;
+  assert.ok(extra().fields.every(field => !field.configured));
+  assert.equal(send.mock.callCount(), 0);
 });
 
 test("premium is gated by an atomic per-account grant; replays do not replace it", async t => {
