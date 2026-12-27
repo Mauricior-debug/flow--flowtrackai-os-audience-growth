@@ -32,7 +32,7 @@ export function Header() {
       <nav className="desktop" aria-label="Main">{links(product)}</nav>
       <div className="account-links">
         <Link className="saved" href="/saved" aria-current={path === "/saved" ? "page" : undefined}>
-          <Bookmark size={19} fill={saved.length ? "currentColor" : "none"}/>Saved{saved.length > 0 && ` (${saved.length})`}
+          <Bookmark size={19} fill={saved.length ? "currentColor" : "none"}/>Saved{saved.length > 0 && <span>({saved.length})</span>}
         </Link>
         {account}
         <button className="icon menu-trigger" aria-label="Open menu" onClick={() => menu.current?.showModal()}><Menu/></button>
