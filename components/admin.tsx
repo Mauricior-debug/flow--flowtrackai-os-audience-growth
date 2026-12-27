@@ -8,7 +8,7 @@ import { request } from "./library";
 export function OwnerLogin() {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
-  return <form className="form owner-login" onSubmit={async e => {
+  return <form className="form owner-login" method="post" action="/api/admin/login" onSubmit={async e => {
     e.preventDefault();
     const form = e.currentTarget;
     const password = new FormData(form).get("password");

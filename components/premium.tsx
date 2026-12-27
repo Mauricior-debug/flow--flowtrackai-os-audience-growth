@@ -10,7 +10,7 @@ import { OfferList } from "./offer";
 type Collection = { id: string; title: string; description: string; ids: string[] };
 
 export function Premium({ checkout }: { checkout?: string }) {
-  const { session, login } = useLibrary();
+  const { session, login, busy } = useLibrary();
   const [lists, setLists] = useState<Collection[]>([]);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -51,7 +51,7 @@ export function Premium({ checkout }: { checkout?: string }) {
       {checkout === "success" ? <>
         <p role="status">Access hasn’t been confirmed yet. Refresh to check for payment confirmation.</p>
         <button className="outline" onClick={() => location.reload()}>Check access</button>
-      </> : !session ? <p role="status">Checking access…</p> :
+      </> : !session ? <p role="status">{busy ? "Checking access…" : "Access check unavailable. Refresh to retry."}</p> :
         !session.configured.stripe || !session.configured.saved || !session.configured.x ?
           <Link className="primary" href="/#perks">Browse free perks</Link> :
         !session.user ? <button className="primary" onClick={login}>Sign in with X</button> :

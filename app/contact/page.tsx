@@ -2,6 +2,7 @@ import { ContactForm } from "@/components/contact";
 import { z } from "zod";
 
 export const metadata = { title: "Contact", description: "Suggest a founder perk or flag a change to pricing or eligibility for Flowtrackai OS." };
+export const dynamic = "force-dynamic";
 
 export default function Contact() {
   const email = z.email().safeParse(process.env.CONTACT_EMAIL);

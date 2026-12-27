@@ -63,19 +63,26 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let active = true;
     setComparing(read("compare").slice(0, 3));
+    setSaved(read("saved"));
     async function load() {
       try {
         const current = await request<Session>("session");
         if (!active) return;
-        setSession(current);
         if (current.user && current.configured.saved) {
-          const data = await request<{ids: string[]}>("saved");
-          if (active) setSaved(data.ids);
-        } else setSaved(read("saved"));
+          try {
+            const data = await request<{ids: string[]}>("saved");
+            if (active) setSaved(data.ids);
+          } catch {
+            if (!active) return;
+            current.configured.saved = false;
+            notice("Couldn’t load your account list. Using this browser’s saves.");
+          }
+        }
+        if (!active) return;
+        setSession(current);
         if (new URL(location.href).searchParams.get("auth") === "error") notice("X sign-in didn’t finish. Please try again.");
       } catch {
         if (active) {
-          setSaved(read("saved"));
           notice("Couldn’t load your account. Showing this browser’s saves.");
         }
       } finally {
@@ -145,7 +152,7 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
           <p>{sync ? "Your saved perks are linked to this X account." : "Saves are stored in this browser."}</p>
           <button className="primary" onClick={logout}>Sign out</button>
         </> : session?.configured.x ? <>
-          <p>Sign in with X to access your account list. Browser saves stay separate. No follows or reposts required.</p>
+          <p>{session.configured.saved ? "Sign in with X to access your account list. Browser saves stay separate." : "Account sync isn’t connected. Saves stay in this browser."} No follows or reposts required.</p>
           <a className="primary" href={`/api/auth/x?next=${encodeURIComponent(pathname)}`}>Continue with X <ArrowRight/></a>
         </> : <>
           <p>X sign-in isn’t available yet. You can still save perks in this browser and share your list without an account.</p>
