@@ -5,3 +5,46 @@
 .actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 24px }
 .empty { border-block: 1px solid var(--line); padding: var(--space) 0 }
 .empty p { margin: 12px 0 22px }
+.actions + .empty, .collection { margin-top: 40px }
+.intro .compare { margin-top: 12px }
+.page .intro .mark { width: 80px; height: 80px }
+.split { display: grid; gap: 32px; align-items: start; margin-top: 36px }
+.split .intro { margin: 0 }
+.split .intro h1 { font-size: clamp(40px, 4.7vw, 78px) }
+.page .facts { padding: clamp(24px, 4vw, 56px); background: var(--wash); border-radius: 20px; overflow-wrap: anywhere }
+.facts h2 { margin-top: 18px }
+.facts p, .facts .primary, .facts .outline { margin-top: 20px }
+.facts dl { margin: 28px 0 16px }
+.facts dt { font-size: 17px; font-weight: 700; border-top: 1px solid #d8d7d2; padding-top: 18px; margin: 18px 0 6px }
+.facts dd { margin: 0; color: var(--muted) }
+.form { display: grid; gap: 20px; width: 100%; min-width: 0 }
+.form label { font-weight: 650; display: block; min-width: 0 }
+.form p { overflow-wrap: anywhere }
+.field { display: block; width: 100%; min-width: 0; padding: 14px; background: white; border: 1px solid #bcbab6; border-radius: 10px; font-size: 17px; font-weight: 400 }
+label .field { margin-top: 8px }
+textarea.field { resize: vertical }
+.actions .field { width: min(100%, 310px) }
+.comparison { margin-top: 44px }
+.comparison section { margin-block: 24px; padding-top: 22px; border-top: 1px solid var(--line) }
+.comparison h3 { margin-bottom: 18px }
+.compare-row, .compare-title { display: grid; align-items: start; gap: 16px }
+.compare-title { grid-template-columns: auto 1fr auto; gap: 14px; align-items: center }
+.compare-title h2 { font-size: 20px }
+.compare-title h2 a:hover { text-decoration: underline }
+.compare-row p b { display: block; color: var(--ink) }
+.compare-title .save { justify-self: end; grid-column: -2 }
+.collection p { margin: 14px 0 22px }
+.lineup { list-style: none; padding: 0; margin: 0; counter-reset: items }
+.lineup li, .lineup a { display: flex; gap: 18px; align-items: center; justify-content: space-between }
+.lineup li { border-bottom: 1px solid var(--line); padding: 24px 0; font-size: clamp(18px, 1.5vw, 24px); font-weight: 600; letter-spacing: -.02em }
+.lineup li::before { counter-increment: items; content: counter(items, decimal-leading-zero); color: var(--muted); font-size: 14px }
+.lineup li svg { margin-left: auto }
+.lineup a { flex: 1 }
+.lineup a:hover { text-decoration: underline }
+.story > img { width: 100%; height: auto; max-height: 540px; object-fit: cover; margin: var(--space) 0; border-radius: 16px }
+.story .split p:first-child { margin-top: 0 }
+@media (min-width: 820px) {
+  .split { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(40px, 7vw, 100px) }
+  .compare-row { grid-template-columns: repeat(var(--cols), minmax(0,1fr)); gap: 36px }
+  .compare-row p b { display: none }
+}

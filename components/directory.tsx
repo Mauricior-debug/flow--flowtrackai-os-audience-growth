@@ -63,7 +63,7 @@ export function Directory() {
           }}>
             <Search size={23} aria-hidden />
             <input ref={search} type="search" aria-label="Search perks" value={query}
-              placeholder="Search tools, credits, or providers" onChange={e => update(e.target.value)} />
+              placeholder="Search tools or credits" onChange={e => update(e.target.value)} />
             {query && <button type="button" className="icon" aria-label="Clear search" onClick={() => {
               update(""); search.current?.focus();
             }}><X size={20}/></button>}

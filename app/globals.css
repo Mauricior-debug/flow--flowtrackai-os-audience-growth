@@ -80,7 +80,7 @@ nav a:hover, .saved:hover, .saved[aria-current] { text-decoration: underline; te
 .hero-copy { padding-block: clamp(180px, 49vw, 280px) 32px }
 .eyebrow { display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 650; letter-spacing: .15em; text-transform: uppercase; line-height: 1.4 }
 .eyebrow::before { content: ""; width: 32px; border-top: 1px solid }
-.hero h1 { font-size: clamp(39px, 12vw, 76px); line-height: 1.06; margin: 16px 0 10px; font-weight: 650 }
+.hero h1 { font-size: clamp(39px, 12vw, 76px); line-height: 1.06; margin: 16px 0 10px; font-weight: 650; letter-spacing: -.055em; word-spacing: .035em }
 .hero em { display: inline-block; transform: translateY(.075em) }
 .hero p { color: #f6f4f0; font-size: clamp(17px, 1.35vw, 21px); line-height: 1.46; letter-spacing: -.015em }
 .search { display: flex; align-items: center; background: white; color: var(--ink); border-radius: var(--radius); padding: 6px 6px 6px 15px; gap: 9px; margin-top: 24px; max-width: 560px }
@@ -151,7 +151,7 @@ nav a:hover, .saved:hover, .saved[aria-current] { text-decoration: underline; te
 .offers { padding: 0; list-style: none; display: grid; gap: 14px }
 .offer { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 19px; border: 1px solid var(--line); border-radius: 16px; transition: border-color .2s }
 .offer:hover { border-color: #a7a59f }
-.mark { display: inline-grid; place-items: center; width: 54px; height: 54px; border-radius: 13px; background: white; border: 1px solid var(--line); flex: none }
+.mark { display: inline-grid; grid-template: 100% / 100%; place-items: center; width: 54px; height: 54px; border-radius: 13px; background: white; border: 1px solid var(--line); flex: none }
 .mark img { width: 62%; height: 62%; object-fit: contain }
 .mark.aws-activate { background: #232f3e; border-color: transparent }
 .mark.aws-activate img { width: 73%; height: 73% }

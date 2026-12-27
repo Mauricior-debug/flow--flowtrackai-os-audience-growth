@@ -9,7 +9,7 @@ import { useLibrary } from "./library";
 
 export function Mark({ item }: { item: Offer }) {
   return <span className={`mark ${item.id}`}>
-    <Image src={`/providers/${item.id}.svg`} width={44} height={44} alt=""/>
+    <Image src={`/providers/${item.id}.svg`} width={44} height={44} loading="eager" alt=""/>
   </span>;
 }
 
