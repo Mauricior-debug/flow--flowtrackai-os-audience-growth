@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   devIndicators: false,
   poweredByHeader: false,
+  // The OAuth callback URL contains a single-use authorization code.
+  logging: { incomingRequests: false },
   async headers() {
     return [{
       source: "/:path*",
