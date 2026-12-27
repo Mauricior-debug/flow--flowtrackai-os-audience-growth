@@ -21,7 +21,7 @@ button:disabled { opacity: .55; cursor: default }
 a { text-decoration: none; color: inherit }
 p, h1, h2, h3, ul { margin: 0 }
 h1, h2, h3, .brand { font-family: var(--display), sans-serif; line-height: 1.12; letter-spacing: -.045em; font-weight: 750 }
-h1 { font-size: clamp(44px, 5.6vw, 86px); letter-spacing: -.065em }
+h1 { font-size: clamp(44px, 5.6vw, 86px); letter-spacing: -.05em; word-spacing: .055em; text-wrap: balance }
 h2 { font-size: clamp(28px, 2.5vw, 40px) }
 h3 { font-size: 23px }
 em { font: italic 400 1.09em/.98 var(--italic), serif; letter-spacing: -.05em }
@@ -82,7 +82,7 @@ nav a:hover, .saved:hover, .saved[aria-current] { text-decoration: underline; te
 .eyebrow::before { content: ""; width: 32px; border-top: 1px solid }
 .hero h1 { font-size: clamp(39px, 12vw, 76px); line-height: 1.06; margin: 16px 0 10px; font-weight: 650; letter-spacing: -.055em; word-spacing: .035em }
 .hero em { display: inline-block; transform: translateY(.075em) }
-.hero p { color: #f6f4f0; font-size: clamp(17px, 1.35vw, 21px); line-height: 1.46; letter-spacing: -.015em }
+.hero p { color: #f6f4f0; font-size: clamp(17px, 1.35vw, 21px); line-height: 1.46; letter-spacing: -.015em; text-wrap: balance }
 .search { display: flex; align-items: center; background: white; color: var(--ink); border-radius: var(--radius); padding: 6px 6px 6px 15px; gap: 9px; margin-top: 24px; max-width: 560px }
 .search:focus-within { box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px white }
 .search input { flex: 1; min-width: 0; border: 0; outline: 0; padding: 0; line-height: 44px; font-size: 16px; letter-spacing: -.01em }
@@ -172,6 +172,17 @@ nav a:hover, .saved:hover, .saved[aria-current] { text-decoration: underline; te
 .open-arrow { display: none }
 .offer .compare { grid-column: 2/-1; grid-row: 3 }
 .offer .benefit { grid-row: 3 }
+@media (max-width: 699px) {
+  .offers.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+  .grid .offer { grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto auto; padding: clamp(10px, 3.5vw, 20px); gap: 8px; align-items: start }
+  .grid .mark { width: 44px; height: 44px }
+  .grid .name { grid-column: 1/-1 }
+  .grid .name h2 { width: 100%; font-size: 18px; overflow-wrap: anywhere }
+  .grid .summary p { display: none }
+  .grid .benefit { font-size: 16px }
+  .grid .offer .compare { grid-area: 4/1/5/-1; justify-self: start }
+  .grid .offer .save { margin-right: -6px }
+}
 @media (min-width: 700px) {
   .offers.grid { grid-template-columns: repeat(2, minmax(0,1fr)) }
   .offers:not(.grid) .offer { grid-template-columns: auto minmax(0, 1fr) auto auto auto; padding: 22px; gap: 20px }
