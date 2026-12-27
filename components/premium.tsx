@@ -16,8 +16,29 @@ export function Premium({ checkout }: { checkout?: string }) {
   const [pending, setPending] = useState(false);
   const [delayed, setDelayed] = useState(false);
   useEffect(() => {
+    if (!session?.user || session.premium || checkout === "success") return;
+    let active = true;
+    const recheck = async () => {
+      if (document.hidden) return;
+      try {
+        const data = await request<{premium:boolean}>("session");
+        if (active && data.premium) location.replace("/premium");
+      } catch { /* Retry when the account tab next becomes active. */ }
+    };
+    void recheck();
+    document.addEventListener("visibilitychange", recheck);
+    window.addEventListener("pageshow", recheck);
+    return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", recheck);
+      window.removeEventListener("pageshow", recheck);
+    };
+  }, [session, checkout]);
+  useEffect(() => {
     if (checkout !== "success" || !session?.user || session.premium) return;
     const controller = new AbortController();
+    const sessionId = new URL(location.href).searchParams.get("session_id");
+    let checks = 0;
     let timer: ReturnType<typeof setTimeout>;
     const deadline = setTimeout(() => {
       controller.abort();
@@ -26,7 +47,12 @@ export function Premium({ checkout }: { checkout?: string }) {
     }, 90000);
     async function check() {
       try {
-        const response = await fetch("/api/session", { cache: "no-store", signal: controller.signal });
+        checks++;
+        const confirm = sessionId && [2, 6, 15].includes(checks);
+        const response = await fetch(confirm ? "/api/checkout/confirm" : "/api/session", {
+          cache: "no-store", signal: controller.signal,
+          ...(confirm ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({sessionId})} : {}),
+        });
         const current = response.ok && await response.json();
         if (!controller.signal.aborted && current?.premium === true) {
           clearTimeout(deadline);

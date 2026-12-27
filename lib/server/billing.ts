@@ -36,11 +36,11 @@ export async function startCheckout(billing: Billing, userId: string, origin: st
     line_items: [{ price: priceId, quantity: 1 }],
     client_reference_id: userId,
     metadata: { product, priceId },
-    success_url: `${origin}/premium?checkout=success`,
+    success_url: `${origin}/premium?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/premium?checkout=cancel`,
   }, {
     // Reuse the hosted session for rapid repeated clicks or a connection retry.
-    idempotencyKey: `${product}-${priceId}-${userId}-${Math.floor(Date.now() / 300000)}`,
+    idempotencyKey: `${product}-v2-${priceId}-${userId}-${Math.floor(Date.now() / 300000)}`,
   });
   if (session.livemode !== false || !session.id.startsWith("cs_test_") || !session.url) return null;
   const url = new URL(session.url);
@@ -80,7 +80,22 @@ export async function receivePayment(
   }
   const parsed = paidEvent.safeParse(event);
   if (!parsed.success) return "ignored";
-  const session = parsed.data.data.object;
+  return fulfill(stripe, priceId, parsed.data.data.object, parsed.data.id, grant);
+}
+
+type Grant = (userId: string, sessionId: string, eventId: string) => Promise<void>;
+
+export async function reconcilePayment(
+  { stripe, priceId }: Billing, userId: string, sessionId: string, grant: Grant,
+) {
+  if (!/^cs_test_[A-Za-z0-9]{1,200}$/.test(sessionId)) return "ignored";
+  const verified = paidSession.safeParse(await stripe.checkout.sessions.retrieve(sessionId));
+  if (!verified.success || verified.data.id !== sessionId || verified.data.client_reference_id !== userId)
+    return "ignored";
+  return fulfill(stripe, priceId, verified.data, "stripe-retrieval", grant);
+}
+
+async function fulfill(stripe: Stripe, priceId: string, session: z.infer<typeof paidSession>, source: string, grant: Grant) {
   if (session.metadata.priceId !== priceId) return "ignored";
 
   // Verify the purchase against the configured account, not just webhook metadata.
@@ -90,6 +105,6 @@ export async function receivePayment(
       item.price?.id !== priceId || item.price.livemode !== false || item.price.type !== "one_time") {
     return "ignored";
   }
-  await grant(session.client_reference_id, session.id, parsed.data.id);
+  await grant(session.client_reference_id, session.id, source);
   return "granted";
 }

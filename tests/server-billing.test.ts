@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { receivePayment, startCheckout, testBilling } from "../lib/server/billing";
+import { receivePayment, reconcilePayment, startCheckout, testBilling } from "../lib/server/billing";
 
 // SDK signature verification is real; every outbound method is stubbed.
 const env = {
@@ -50,9 +50,31 @@ test("Checkout validates the owner's price and never supplies an inline price", 
   assert.deepEqual(create.mock.calls[0].arguments[0], {
     mode: "payment", line_items: [{ price: price.id, quantity: 1 }],
     client_reference_id: "123", metadata: session.metadata,
-    success_url: "https://example.org/premium?checkout=success",
+    success_url: "https://example.org/premium?checkout=success&session_id={CHECKOUT_SESSION_ID}",
     cancel_url: "https://example.org/premium?checkout=cancel",
   });
+});
+
+test("return verification requires the paid session, signed-in owner and configured price", async t => {
+  const billing = testBilling(env)!;
+  const candidate = { ...session };
+  t.mock.method(billing.stripe.checkout.sessions, "retrieve", async () => candidate);
+  const item = { price: { ...price }, quantity: 1 };
+  t.mock.method(billing.stripe.checkout.sessions, "listLineItems", async () => ({ data: [item], has_more: false }));
+  const grant = t.mock.fn(async () => {});
+  const check = (user="123", id=session.id) => reconcilePayment(billing,user,id,grant);
+  assert.equal(await check("456"), "ignored");
+  assert.equal(await check("123","cs_live_fixture"), "ignored");
+  assert.equal(await check("123","cs_test_wrong"), "ignored");
+  candidate.payment_status = "unpaid";
+  assert.equal(await check(), "ignored");
+  candidate.payment_status = "paid";
+  item.price.id = "price_other";
+  assert.equal(await check(), "ignored");
+  assert.equal(grant.mock.callCount(), 0);
+  item.price.id = price.id;
+  assert.equal(await check(), "granted");
+  assert.equal(grant.mock.callCount(), 1);
 });
 
 test("webhooks require a recent signature, paid test session, account and matching one-time line", async t => {
