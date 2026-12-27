@@ -12,7 +12,8 @@ export function database() {
   client ??= new MongoClient(process.env.MONGODB_URI!, {
     maxPoolSize: 10,
     serverSelectionTimeoutMS: 5000,
-    timeoutMS: 8000,
+    connectTimeoutMS: 5000,
+    socketTimeoutMS: 8000,
   });
   return client.db(process.env.MONGODB_DB?.trim() || "launchperks");
 }

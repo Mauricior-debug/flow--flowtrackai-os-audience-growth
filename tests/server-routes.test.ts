@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createRequire, registerHooks } from "node:module";
-import test from "node:test";
+import test, { mock } from "node:test";
 import { MongoClient } from "mongodb";
 import { offers } from "../lib/offers";
 import { nonce, sign } from "../lib/server/auth";
@@ -27,14 +27,15 @@ const env = {
 };
 const jar = new Map<string, string>();
 
-test.beforeEach(t => {
+// The node test runner isolates each test file in its own process.
+mock.method(headers, "cookies", async () => ({
+  get: (key: string) => ({ value: jar.get(key) }),
+  set: (key: string, value: string) => jar.set(key, value),
+}));
+
+test.beforeEach(() => {
   jar.clear();
-  // The node test runner isolates each test file in its own process.
   Object.assign(process.env, env);
-  t.mock.method(headers, "cookies", async () => ({
-    get: (key: string) => ({ value: jar.get(key) }),
-    set: (key: string, value: string) => jar.set(key, value),
-  }));
 });
 
 function request(body: unknown, from = origin) {
@@ -44,6 +45,18 @@ function request(body: unknown, from = origin) {
     body: JSON.stringify(body),
   });
 }
+
+test("empty server configuration keeps the directory available with integrations disabled", async () => {
+  for (const name of Object.keys(env)) delete process.env[name];
+  const session = await import("../app/api/session/route");
+  const login = await import("../app/api/admin/login/route");
+  const start = await import("../app/api/auth/x/route");
+  assert.deepEqual(await (await session.GET()).json(), {
+    user: null, premium: false, configured: { x: false, saved: false, stripe: false },
+  });
+  assert.equal((await login.POST(request({ password }))).status, 503);
+  assert.equal((await start.GET(new Request(origin))).status, 503);
+});
 
 test("owner boundary, origin enforcement, fixed masks and staged-only live credentials", async () => {
   const login = await import("../app/api/admin/login/route");
