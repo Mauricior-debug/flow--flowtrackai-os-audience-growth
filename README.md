@@ -4,7 +4,7 @@ A founder directory built with Next.js App Router. **Local owner review only.** 
 
 ## Run locally
 
-Use Node 22.15+ (tested on 22.24) and npm. From the repository root:
+Use Node 22.24.0 or newer and npm. The MongoDB 8 driver requires this minimum even when the directory runs without a database connection. From the repository root:
 
 ```sh
 npm ci
